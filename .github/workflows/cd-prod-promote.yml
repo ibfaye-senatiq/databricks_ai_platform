@@ -27,6 +27,7 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_PROD_HOST }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
       - uses: databricks/setup-cli@main
       - name: Deploy Promotion & Serving Bundle to Prod Workspace
         run: |

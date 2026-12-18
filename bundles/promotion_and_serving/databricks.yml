@@ -4,6 +4,12 @@ bundle:
 include:
   - resources/*.yml
 
+artifacts:
+  ai_platform:
+    type: whl
+    path: ../..
+    build: python -m uv build --wheel
+
 variables:
   catalog:
     description: Target Unity Catalog name (ai_staging or ai_prod)

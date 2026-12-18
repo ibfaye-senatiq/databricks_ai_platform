@@ -60,22 +60,97 @@ def update_serving(ep_name: str, model_name: str, version: str) -> None:
 def run_health_check(ep_name: str) -> HealthCheckResult:
     start = time.perf_counter()
     ep = w.serving_endpoints.get(name=ep_name)
-    latency_ms = (time.perf_counter() - start) * 1000.0
     ready = ep.state is not None and str(ep.state.ready) == "EndpointStateReady.READY"
-    return HealthCheckResult(healthy=ready, latency_ms=latency_ms, details=str(ep.state))
+    if not ready:
+        latency_ms = (time.perf_counter() - start) * 1000.0
+        return HealthCheckResult(healthy=False, latency_ms=latency_ms, details=str(ep.state))
+
+    # Send a lightweight live scoring probe so control-plane readiness alone cannot pass.
+    try:
+        w.serving_endpoints.query(
+            name=ep_name,
+            dataframe_records=[
+                {
+                    "tenure_months": 12,
+                    "monthly_spend": 75.0,
+                    "support_tickets_90d": 1,
+                    "spend_per_month_ratio": 6.25,
+                }
+            ],
+        )
+        latency_ms = (time.perf_counter() - start) * 1000.0
+        return HealthCheckResult(healthy=True, latency_ms=latency_ms, details="READY+SCORED")
+    except Exception as exc:
+        latency_ms = (time.perf_counter() - start) * 1000.0
+        return HealthCheckResult(
+            healthy=False,
+            latency_ms=latency_ms,
+            details=f"Scoring probe failed: {exc}",
+        )
+
+
+def ensure_audit_table(table_name: str) -> None:
+    """Idempotently create the append-only governance audit table before first promotion."""
+    spark.sql(  # noqa: F821
+        f"""
+        CREATE TABLE IF NOT EXISTS {table_name} (
+          audit_id                  STRING        NOT NULL,
+          source_model_uri          STRING        NOT NULL,
+          target_model_name         STRING        NOT NULL,
+          target_model_version      STRING        NOT NULL,
+          previous_champion_version STRING,
+          prompt_registry_uri       STRING,
+          delta_table               STRING        NOT NULL,
+          delta_snapshot_version    BIGINT        NOT NULL,
+          git_commit_sha            STRING        NOT NULL,
+          evaluation_report_uri     STRING        NOT NULL,
+          evaluation_metrics_json   STRING        NOT NULL,
+          approver                  STRING        NOT NULL,
+          outcome                   STRING        NOT NULL,
+          rollback_reason           STRING,
+          recorded_at_utc           TIMESTAMP     NOT NULL
+        )
+        USING DELTA
+        COMMENT 'Storage-enforced append-only audit trail for cross-catalog model promotions.'
+        TBLPROPERTIES (
+          'delta.appendOnly' = 'true',
+          'delta.enableChangeDataFeed' = 'true'
+        )
+        """
+    )
+
+
+def resolve_source_lineage(model_name: str, version: str) -> tuple[str, int, str, dict[str, float]]:
+    """Read immutable Delta & Git lineage and eval metrics from the source UC model version."""
+    mv = mlflow_client.get_model_version(name=model_name, version=version)
+    tags = dict(mv.tags or {})
+    delta_table = tags.get("delta_table", f"{source_catalog}.gold.{model_short_name}_features")
+    delta_version = int(tags.get("delta_snapshot_version", "0"))
+    resolved_git_sha = tags.get("git_commit_sha", git_commit_sha)
+    metrics: dict[str, float] = {}
+    if mv.run_id:
+        run = mlflow_client.get_run(mv.run_id)
+        metrics = {k: float(v) for k, v in (run.data.metrics or {}).items()}
+    return delta_table, delta_version, resolved_git_sha, metrics
 
 
 audit_table = f"{target_catalog}.governance.model_promotions"
+ensure_audit_table(audit_table)
+
+source_model_name = f"{source_catalog}.models.{model_short_name}"
+delta_table, delta_snapshot_version, resolved_git_sha, eval_metrics = resolve_source_lineage(
+    source_model_name, source_version
+)
 req = PromotionRequest(
-    source_model_name=f"{source_catalog}.models.{model_short_name}",
+    source_model_name=source_model_name,
     source_version=source_version,
     target_model_name=f"{target_catalog}.models.{model_short_name}",
     serving_endpoint_name=endpoint_name,
-    delta_table=f"{source_catalog}.gold.customer_churn_features",
-    delta_snapshot_version=0,
-    git_commit_sha=git_commit_sha,
-    evaluation_report_uri=f"mlflow://{source_catalog}/eval/{git_commit_sha}",
-    evaluation_metrics={"f1": 0.90},
+    delta_table=delta_table,
+    delta_snapshot_version=delta_snapshot_version,
+    git_commit_sha=resolved_git_sha,
+    evaluation_report_uri=f"mlflow://{source_catalog}/eval/{resolved_git_sha}",
+    evaluation_metrics=eval_metrics,
     approver=approver,
 )
 

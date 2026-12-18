@@ -30,10 +30,17 @@ resources:
                 openai_api_base: "{{secrets/kv-aiplat-${var.environment}/azure-openai-base}}"
                 openai_deployment_name: "gpt-4o"
                 openai_api_version: "2024-06-01"
+          - name: fallback-llm
+            external_model:
+              name: "databricks-meta-llama-3-3-70b-instruct"
+              provider: "databricks-model-serving"
+              task: "llm/v1/chat"
         traffic_config:
           routes:
             - served_model_name: primary-llm
               traffic_percentage: 100
+            - served_model_name: fallback-llm
+              traffic_percentage: 0
       ai_gateway:
         usage_tracking_config:
           enabled: true

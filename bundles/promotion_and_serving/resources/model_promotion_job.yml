@@ -25,6 +25,8 @@ resources:
         - environment_key: gov_serverless
           spec:
             environment_version: "4"
+            dependencies:
+              - ../../../dist/*.whl
 
     model_rollback_job:
       name: "[${bundle.target}] Governance — Emergency Rollback to @previous-champion"

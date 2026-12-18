@@ -34,11 +34,19 @@ variable "owner" {
 variable "databricks_account_id" {
   description = "Databricks Account ID for Unity Catalog metastore assignment."
   type        = string
+  validation {
+    condition     = var.databricks_account_id != "00000000-0000-0000-0000-000000000000" && length(trimspace(var.databricks_account_id)) > 0
+    error_message = "databricks_account_id must be set to a real Databricks Account UUID (not the zero placeholder)."
+  }
 }
 
 variable "uc_metastore_id" {
   description = "Shared Unity Catalog Metastore ID across dev, staging, and prod workspaces."
   type        = string
+  validation {
+    condition     = var.uc_metastore_id != "00000000-0000-0000-0000-000000000000" && length(trimspace(var.uc_metastore_id)) > 0
+    error_message = "uc_metastore_id must be set to a real Unity Catalog Metastore UUID (not the zero placeholder)."
+  }
 }
 
 variable "storage_account_name" {
@@ -74,4 +82,14 @@ variable "egress_firewall_private_ip" {
 variable "github_org_repo" {
   description = "GitHub org/repo slug for OIDC federated identity credentials (e.g., org/databricks-ai-platform)."
   type        = string
+  validation {
+    condition     = var.github_org_repo != "your-org/databricks-ai-platform" && can(regex("^[^/]+/[^/]+$", var.github_org_repo))
+    error_message = "github_org_repo must be set to a real '<org>/<repo>' slug (not the placeholder value)."
+  }
+}
+
+variable "downstream_promoter_spn_app_id" {
+  description = "Optional Entra ID application ID of the next environment's app-deploy SPN for read-only cross-catalog model promotion (e.g., spn-app-deploy-prod on ai_staging)."
+  type        = string
+  default     = ""
 }

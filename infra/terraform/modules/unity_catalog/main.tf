@@ -16,6 +16,10 @@ variable "access_connector_id" { type = string }
 variable "app_deploy_spn_app_id" { type = string }
 variable "training_runtime_spn_id" { type = string }
 variable "serving_runtime_spn_id" { type = string }
+variable "downstream_promoter_spn_app_id" {
+  type    = string
+  default = ""
+}
 
 # Attach this environment's isolated workspace to the shared UC Metastore
 resource "databricks_metastore_assignment" "this" {
@@ -73,6 +77,26 @@ resource "databricks_grants" "catalog" {
   grant {
     principal  = var.serving_runtime_spn_id
     privileges = ["USE_CATALOG", "USE_SCHEMA", "SELECT", "EXECUTE"]
+  }
+
+  # Read-only catalog traversal for downstream cross-catalog model promotion
+  # (e.g., spn-app-deploy-prod reading ai_staging.models via copy_model_version()).
+  dynamic "grant" {
+    for_each = var.downstream_promoter_spn_app_id != "" ? [var.downstream_promoter_spn_app_id] : []
+    content {
+      principal  = grant.value
+      privileges = ["USE_CATALOG"]
+    }
+  }
+}
+
+resource "databricks_grants" "models_cross_catalog_read" {
+  count  = var.downstream_promoter_spn_app_id != "" ? 1 : 0
+  schema = databricks_schema.this["models"].id
+
+  grant {
+    principal  = var.downstream_promoter_spn_app_id
+    privileges = ["USE_SCHEMA", "EXECUTE"]
   }
 }
 
