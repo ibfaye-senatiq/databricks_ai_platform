@@ -39,7 +39,8 @@ jobs:
   plan-and-apply:
     needs: validate
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    # Option A hybrid: dev uses hosted ubuntu-latest; staging/prod use VNet self-hosted runners.
+    runs-on: ${{ (inputs.environment == 'staging' && (vars.STAGING_RUNNER_LABEL || 'self-hosted')) || (inputs.environment == 'prod' && (vars.PROD_RUNNER_LABEL || 'self-hosted')) || 'ubuntu-latest' }}
     environment: ${{ inputs.environment || 'dev' }}
     env:
       TF_ENV: ${{ inputs.environment || 'dev' }}

@@ -8,6 +8,10 @@ variable "container_subnet_name" { type = string }
 variable "host_subnet_nsg_association_id" { type = string }
 variable "container_subnet_nsg_association_id" { type = string }
 variable "private_endpoint_subnet_id" { type = string }
+variable "public_network_access_enabled" {
+  type    = bool
+  default = false
+}
 variable "tags" { type = map(string) }
 
 resource "azurerm_databricks_workspace" "this" {
@@ -17,8 +21,9 @@ resource "azurerm_databricks_workspace" "this" {
   sku                         = "premium"
   managed_resource_group_name = "rg-dbw-managed-${var.project_name}-${var.environment}"
 
-  # Enterprise security: Private Link + No Public IP (Secure Cluster Connectivity)
-  public_network_access_enabled         = false
+  # Enterprise security: Private Link + No Public IP (Secure Cluster Connectivity).
+  # Hybrid Option A allows public API access in dev only; staging/prod enforce false.
+  public_network_access_enabled         = var.public_network_access_enabled
   network_security_group_rules_required = "NoAzureDatabricksRules"
 
   custom_parameters {

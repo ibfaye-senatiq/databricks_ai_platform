@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   deploy-staging:
-    runs-on: ubuntu-latest
+    # Option A hybrid: staging enforces Private Link, so default to a VNet self-hosted runner.
+    runs-on: ${{ vars.STAGING_RUNNER_LABEL || 'self-hosted' }}
     environment: staging
     env:
       ARM_CLIENT_ID: ${{ secrets.AZURE_APP_DEPLOY_STAGING_CLIENT_ID }}

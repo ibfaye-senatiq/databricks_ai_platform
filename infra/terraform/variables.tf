@@ -93,3 +93,9 @@ variable "downstream_promoter_spn_app_id" {
   type        = string
   default     = ""
 }
+
+variable "public_network_access_enabled" {
+  description = "Allow public workspace API access (Option A hybrid: true in dev only; false in staging/prod with Private Link + self-hosted runners)."
+  type        = bool
+  default     = false
+}

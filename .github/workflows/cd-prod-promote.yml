@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   promote-to-prod:
-    runs-on: ubuntu-latest
+    # Option A hybrid: prod enforces Private Link, so default to a VNet self-hosted runner.
+    runs-on: ${{ vars.PROD_RUNNER_LABEL || 'self-hosted' }}
     environment: prod # Requires GitHub Environment manual reviewer approval
     env:
       ARM_CLIENT_ID: ${{ secrets.AZURE_APP_DEPLOY_PROD_CLIENT_ID }}

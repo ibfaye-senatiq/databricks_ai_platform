@@ -43,6 +43,7 @@ module "workspace" {
   host_subnet_nsg_association_id      = module.networking.host_subnet_nsg_association_id
   container_subnet_nsg_association_id = module.networking.container_subnet_nsg_association_id
   private_endpoint_subnet_id          = module.networking.private_endpoint_subnet_id
+  public_network_access_enabled       = var.public_network_access_enabled
   tags                                = local.common_tags
 }
 
