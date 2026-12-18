@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    ml_medallion_pipeline:
+      name: "[${bundle.target}] ML Reference — Lakeflow SDP Medallion"
+      catalog: ${var.catalog}
+      target: gold
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src/pipelines/churn_medallion
+      libraries:
+        - glob:
+            include: ../src/pipelines/churn_medallion/transformations/**
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: dataops
+        owner: ai-platform-team
+        project: databricks-ai-platform
