@@ -1,0 +1,38 @@
+bundle:
+  name: {{.project_name}}
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Environment Unity Catalog name
+  environment:
+    description: Target environment (dev, staging, prod)
+  training_spn_name:
+    description: Environment-scoped training runtime SPN
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: ai_dev
+      environment: dev
+      training_spn_name: spn-training-runtime-dev
+  staging:
+    mode: production
+    run_as:
+      service_principal_name: ${var.training_spn_name}
+    variables:
+      catalog: ai_staging
+      environment: staging
+      training_spn_name: spn-training-runtime-staging
+  prod:
+    mode: production
+    run_as:
+      service_principal_name: spn-serving-runtime-prod
+    variables:
+      catalog: ai_prod
+      environment: prod
+      training_spn_name: spn-training-runtime-prod

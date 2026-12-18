@@ -1,0 +1,37 @@
+name: CI — Bundles & Platform Library
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "bundles/**"
+      - "sql/**"
+      - "tests/**"
+      - "pyproject.toml"
+  push:
+    branches: ["main", "develop"]
+
+jobs:
+  lint-test-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install dependencies
+        run: uv pip install --system -e ".[dev]"
+      - name: Ruff Lint
+        run: ruff check src tests bundles
+      - name: Unit Tests
+        run: pytest tests/unit -v
+      - name: Platform Policy & Ownership Validation
+        run: ai-platform validate --root .
+      - uses: databricks/setup-cli@main
+      - name: Validate Declarative Automation Bundles (DABs)
+        env:
+          DATABRICKS_HOST: https://adb-0000000000000000.0.azuredatabricks.net
+          DATABRICKS_TOKEN: dummy-validation-token
+        run: |
+          for bundle in bundles/*; do
+            echo "Validating $bundle"
+            (cd "$bundle" && databricks bundle validate -t dev)
+          done

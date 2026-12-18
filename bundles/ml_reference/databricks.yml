@@ -1,0 +1,53 @@
+bundle:
+  name: ml_reference
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Environment Unity Catalog name
+  environment:
+    description: Target environment (dev, staging, prod)
+  training_spn_name:
+    description: Environment-scoped training runtime SPN
+  serving_spn_name:
+    description: Environment-scoped serving/inference runtime SPN
+  git_commit_sha:
+    default: "local-dev"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.dev_workspace_host}
+    variables:
+      catalog: ai_dev
+      environment: dev
+      training_spn_name: spn-training-runtime-dev
+      serving_spn_name: spn-serving-runtime-dev
+
+  staging:
+    mode: production
+    workspace:
+      host: ${var.staging_workspace_host}
+    run_as:
+      service_principal_name: ${var.training_spn_name}
+    variables:
+      catalog: ai_staging
+      environment: staging
+      training_spn_name: spn-training-runtime-staging
+      serving_spn_name: spn-serving-runtime-staging
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.prod_workspace_host}
+    run_as:
+      service_principal_name: ${var.serving_spn_name}
+    variables:
+      catalog: ai_prod
+      environment: prod
+      training_spn_name: spn-training-runtime-prod
+      serving_spn_name: spn-serving-runtime-prod

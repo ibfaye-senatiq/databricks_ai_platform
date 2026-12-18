@@ -1,0 +1,38 @@
+bundle:
+  name: {{.project_name}}
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Environment Unity Catalog name
+  environment:
+    description: Target environment (dev, staging, prod)
+  ai_search_endpoint:
+    description: Databricks AI Search endpoint name
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: ai_dev
+      environment: dev
+      ai_search_endpoint: ai-search-dev
+  staging:
+    mode: production
+    run_as:
+      service_principal_name: spn-training-runtime-staging
+    variables:
+      catalog: ai_staging
+      environment: staging
+      ai_search_endpoint: ai-search-staging
+  prod:
+    mode: production
+    run_as:
+      service_principal_name: spn-serving-runtime-prod
+    variables:
+      catalog: ai_prod
+      environment: prod
+      ai_search_endpoint: ai-search-prod

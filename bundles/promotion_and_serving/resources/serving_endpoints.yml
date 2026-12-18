@@ -1,0 +1,59 @@
+# Model Serving & Centralized Databricks AI Gateway Configuration
+# Guardrails, PII filtering, rate limiting, fallback routing, and payload logging
+# are enforced centrally at the AI Gateway layer (never duplicated in Python code).
+
+resources:
+  model_serving_endpoints:
+    genai_rag_gateway_endpoint:
+      name: "aiplat-genai-gateway-${var.environment}"
+      tags:
+        - key: cost_center
+          value: cc-ai-engineering
+        - key: environment
+          value: ${var.environment}
+        - key: workload
+          value: genai-rag
+        - key: owner
+          value: ai-platform-team
+        - key: project
+          value: databricks-ai-platform
+      config:
+        served_entities:
+          - name: primary-llm
+            external_model:
+              name: "gpt-4o"
+              provider: "openai"
+              task: "llm/v1/chat"
+              openai_config:
+                openai_api_type: "azure"
+                openai_api_key: "{{secrets/kv-aiplat-${var.environment}/azure-openai-key}}"
+                openai_api_base: "{{secrets/kv-aiplat-${var.environment}/azure-openai-base}}"
+                openai_deployment_name: "gpt-4o"
+                openai_api_version: "2024-06-01"
+        traffic_config:
+          routes:
+            - served_model_name: primary-llm
+              traffic_percentage: 100
+      ai_gateway:
+        usage_tracking_config:
+          enabled: true
+        inference_table_config:
+          catalog_name: ${var.catalog}
+          schema_name: governance
+          table_name_prefix: ai_gateway_payloads
+          enabled: true
+        guardrails:
+          input:
+            safety: true
+            pii:
+              behavior: BLOCK
+          output:
+            safety: true
+            pii:
+              behavior: MASK
+        rate_limits:
+          - calls: 120
+            key: endpoint
+            renewal_period: minute
+        fallback_config:
+          enabled: true

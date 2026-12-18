@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "databricks-ai-platform"
+version = "0.1.0"
+description = "Enterprise Databricks AI Engineering Platform (DataOps, MLOps, GenAIOps) for Azure Databricks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "pyyaml>=6.0.1",
+    "click>=8.1.7",
+]
+
+[project.optional-dependencies]
+databricks = [
+    "mlflow>=2.17.0",
+    "databricks-sdk>=0.36.0",
+    "scikit-learn>=1.5.0",
+    "pandas>=2.2.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+ai-platform = "ai_platform.cli.main:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_platform"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

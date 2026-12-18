@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    foundation_smoke_job:
+      name: "[${bundle.target}] Foundation Smoke Check"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: smoke
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: verify_workspace_and_uc
+          notebook_task:
+            notebook_path: ../notebooks/smoke_check.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+          environment_key: default_serverless
+      environments:
+        - environment_key: default_serverless
+          spec:
+            client: "1"

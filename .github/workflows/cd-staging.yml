@@ -1,0 +1,36 @@
+name: CD — Staging Deployment
+
+on:
+  push:
+    branches: ["develop"]
+    paths:
+      - "src/**"
+      - "bundles/**"
+      - "sql/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_APP_DEPLOY_STAGING_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_STAGING_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy Foundation, ML & GenAI Bundles to Staging Workspace
+        run: |
+          for bundle in foundation_smoke ml_reference genai_rag_reference promotion_and_serving; do
+            echo "Deploying bundles/$bundle to staging"
+            (cd "bundles/$bundle" && databricks bundle deploy -t staging --var="git_commit_sha=${{ github.sha }}")
+          done
+      - name: Run Staging Foundation Smoke Job
+        run: (cd bundles/foundation_smoke && databricks bundle run -t staging foundation_smoke_job)

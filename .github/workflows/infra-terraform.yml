@@ -1,0 +1,66 @@
+name: Infra Terraform CI/CD
+
+on:
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/infra-terraform.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "infra/terraform/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options: ["dev", "staging", "prod"]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Terraform Format Check
+        run: terraform -chdir=infra/terraform fmt -check -recursive
+      - name: Terraform Validate
+        run: |
+          terraform -chdir=infra/terraform init -backend=false
+          terraform -chdir=infra/terraform validate
+
+  plan-and-apply:
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    env:
+      TF_ENV: ${{ inputs.environment || 'dev' }}
+      ARM_CLIENT_ID: ${{ secrets.AZURE_INFRA_DEPLOY_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Terraform Init (Isolated Remote State)
+        run: |
+          terraform -chdir=infra/terraform init \
+            -backend-config="environments/backend-${TF_ENV}.hcl"
+      - name: Terraform Plan
+        run: |
+          terraform -chdir=infra/terraform plan \
+            -var-file="environments/${TF_ENV}.tfvars" \
+            -out="tfplan-${TF_ENV}"
+      - name: Terraform Apply
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: terraform -chdir=infra/terraform apply -auto-approve "tfplan-${TF_ENV}"

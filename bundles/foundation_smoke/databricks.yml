@@ -1,0 +1,46 @@
+bundle:
+  name: foundation_smoke
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Environment Unity Catalog name
+  environment:
+    description: Target environment (dev, staging, prod)
+  runtime_spn_name:
+    description: Environment-scoped training runtime Service Principal
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.dev_workspace_host}
+    variables:
+      catalog: ai_dev
+      environment: dev
+      runtime_spn_name: spn-training-runtime-dev
+
+  staging:
+    mode: production
+    workspace:
+      host: ${var.staging_workspace_host}
+    run_as:
+      service_principal_name: ${var.runtime_spn_name}
+    variables:
+      catalog: ai_staging
+      environment: staging
+      runtime_spn_name: spn-training-runtime-staging
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.prod_workspace_host}
+    run_as:
+      service_principal_name: ${var.runtime_spn_name}
+    variables:
+      catalog: ai_prod
+      environment: prod
+      runtime_spn_name: spn-training-runtime-prod

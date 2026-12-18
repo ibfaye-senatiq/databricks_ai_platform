@@ -1,0 +1,24 @@
+resources:
+  jobs:
+    genai_rag_eval_job:
+      name: "[${bundle.target}] GenAIOps — RAG Prompt Registry, Tracing & 4D Eval"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: genai-rag
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: rag_trace_and_eval
+          notebook_task:
+            notebook_path: ../notebooks/03_rag_trace_and_eval.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+              ai_search_endpoint: ${var.ai_search_endpoint}
+              git_commit_sha: ${var.git_commit_sha}
+          environment_key: genai_serverless
+      environments:
+        - environment_key: genai_serverless
+          spec:
+            client: "1"

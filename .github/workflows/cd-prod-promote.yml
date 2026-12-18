@@ -1,0 +1,40 @@
+name: CD — Production Immutable Promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_short_name:
+        description: "Registered UC model short name"
+        required: true
+        default: "customer_churn_classifier"
+      source_version:
+        description: "Immutable model version in ai_staging to promote to ai_prod"
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  promote-to-prod:
+    runs-on: ubuntu-latest
+    environment: prod # Requires GitHub Environment manual reviewer approval
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_APP_DEPLOY_PROD_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_PROD_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy Promotion & Serving Bundle to Prod Workspace
+        run: |
+          (cd bundles/promotion_and_serving && databricks bundle deploy -t prod \
+            --var="model_short_name=${{ inputs.model_short_name }}" \
+            --var="source_version=${{ inputs.source_version }}" \
+            --var="git_commit_sha=${{ github.sha }}" \
+            --var="approver=${{ github.actor }}")
+      - name: Execute Cross-Catalog Promotion (ai_staging -> ai_prod) with Health Check & Rollback
+        run: |
+          (cd bundles/promotion_and_serving && databricks bundle run -t prod model_promotion_job)

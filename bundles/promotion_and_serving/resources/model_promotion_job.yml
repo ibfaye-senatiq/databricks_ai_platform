@@ -1,0 +1,49 @@
+resources:
+  jobs:
+    model_promotion_job:
+      name: "[${bundle.target}] Governance — Cross-Catalog Model Promotion & Health Check"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: promotion
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: promote_and_verify
+          notebook_task:
+            notebook_path: ../notebooks/01_promote_and_verify.py
+            base_parameters:
+              source_catalog: ${var.source_catalog}
+              target_catalog: ${var.catalog}
+              model_short_name: ${var.model_short_name}
+              source_version: ${var.source_version}
+              serving_endpoint_name: "aiplat-${var.model_short_name}-${var.environment}"
+              git_commit_sha: ${var.git_commit_sha}
+              approver: ${var.approver}
+          environment_key: gov_serverless
+      environments:
+        - environment_key: gov_serverless
+          spec:
+            client: "1"
+
+    model_rollback_job:
+      name: "[${bundle.target}] Governance — Emergency Rollback to @previous-champion"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: promotion
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: rollback_champion
+          notebook_task:
+            notebook_path: ../notebooks/02_rollback_champion.py
+            base_parameters:
+              target_catalog: ${var.catalog}
+              model_short_name: ${var.model_short_name}
+              serving_endpoint_name: "aiplat-${var.model_short_name}-${var.environment}"
+          environment_key: gov_serverless
+      environments:
+        - environment_key: gov_serverless
+          spec:
+            client: "1"

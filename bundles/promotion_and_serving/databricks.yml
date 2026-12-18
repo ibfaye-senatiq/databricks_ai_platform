@@ -1,0 +1,59 @@
+bundle:
+  name: promotion_and_serving
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Target Unity Catalog name (ai_staging or ai_prod)
+  source_catalog:
+    description: Upstream source catalog for cross-catalog copy_model_version()
+  environment:
+    description: Target environment (staging or prod)
+  deploy_spn_name:
+    description: Environment-scoped app deploy SPN executing promotion
+  model_short_name:
+    default: customer_churn_classifier
+  source_version:
+    default: "1"
+  git_commit_sha:
+    default: "manual"
+  approver:
+    default: "release-manager"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.dev_workspace_host}
+    variables:
+      catalog: ai_dev
+      source_catalog: ai_dev
+      environment: dev
+      deploy_spn_name: spn-app-deploy-dev
+
+  staging:
+    mode: production
+    workspace:
+      host: ${var.staging_workspace_host}
+    run_as:
+      service_principal_name: ${var.deploy_spn_name}
+    variables:
+      catalog: ai_staging
+      source_catalog: ai_dev
+      environment: staging
+      deploy_spn_name: spn-app-deploy-staging
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.prod_workspace_host}
+    run_as:
+      service_principal_name: ${var.deploy_spn_name}
+    variables:
+      catalog: ai_prod
+      source_catalog: ai_staging
+      environment: prod
+      deploy_spn_name: spn-app-deploy-prod

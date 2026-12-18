@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "project_name": {
+      "type": "string",
+      "default": "my_ml_workload",
+      "description": "Short name for the ML Declarative Automation Bundle"
+    },
+    "cost_center": {
+      "type": "string",
+      "default": "cc-ai-engineering",
+      "description": "Mandatory FinOps cost_center tag"
+    },
+    "owner": {
+      "type": "string",
+      "default": "ai-platform-team",
+      "description": "Mandatory FinOps owner tag"
+    }
+  },
+  "welcome_message": "Scaffolding a new Databricks AI Engineering Platform ML workload bundle..."
+}

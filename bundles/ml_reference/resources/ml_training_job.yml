@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    ml_training_job:
+      name: "[${bundle.target}] ML Reference — DataOps & Training"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: ml-training
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: medallion_etl
+          notebook_task:
+            notebook_path: ../notebooks/01_medallion_etl.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+          environment_key: ml_serverless
+        - task_key: train_and_register
+          depends_on:
+            - task_key: medallion_etl
+          notebook_task:
+            notebook_path: ../notebooks/02_train_and_register.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+              git_commit_sha: ${var.git_commit_sha}
+          environment_key: ml_serverless
+      environments:
+        - environment_key: ml_serverless
+          spec:
+            client: "1"

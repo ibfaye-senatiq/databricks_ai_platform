@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    ml_batch_inference_job:
+      name: "[${bundle.target}] ML Reference — Batch Inference"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: ml-inference
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      tasks:
+        - task_key: batch_score_champion
+          notebook_task:
+            notebook_path: ../notebooks/03_batch_inference.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+          environment_key: ml_serverless
+      environments:
+        - environment_key: ml_serverless
+          spec:
+            client: "1"

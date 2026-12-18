@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    genai_rag_ingestion_job:
+      name: "[${bundle.target}] GenAIOps — PII Redaction, Chunking & AI Search Sync"
+      tags:
+        cost_center: cc-ai-engineering
+        environment: ${var.environment}
+        workload: genai-rag
+        owner: ai-platform-team
+        project: databricks-ai-platform
+      tasks:
+        - task_key: pii_redact_and_chunk
+          notebook_task:
+            notebook_path: ../notebooks/01_pii_redact_and_chunk.py
+            base_parameters:
+              catalog: ${var.catalog}
+              environment: ${var.environment}
+          environment_key: genai_serverless
+        - task_key: sync_ai_search_index
+          depends_on:
+            - task_key: pii_redact_and_chunk
+          notebook_task:
+            notebook_path: ../notebooks/02_ai_search_sync.py
+            base_parameters:
+              catalog: ${var.catalog}
+              ai_search_endpoint: ${var.ai_search_endpoint}
+          environment_key: genai_serverless
+      environments:
+        - environment_key: genai_serverless
+          spec:
+            client: "1"
