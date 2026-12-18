@@ -28,4 +28,6 @@ resources:
       environments:
         - environment_key: genai_serverless
           spec:
-            client: "1"
+            environment_version: "4"
+            dependencies:
+              - ../../../dist/*.whl

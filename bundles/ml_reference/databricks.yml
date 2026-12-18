@@ -4,6 +4,12 @@ bundle:
 include:
   - resources/*.yml
 
+artifacts:
+  ai_platform:
+    type: whl
+    path: ../..
+    build: python -m uv build --wheel
+
 variables:
   catalog:
     description: Environment Unity Catalog name
@@ -17,11 +23,17 @@ variables:
     default: "local-dev"
 
 targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      environment: free
+      training_spn_name: ""
+      serving_spn_name: ""
+
   dev:
     mode: development
     default: true
-    workspace:
-      host: ${var.dev_workspace_host}
     variables:
       catalog: ai_dev
       environment: dev
@@ -30,8 +42,6 @@ targets:
 
   staging:
     mode: production
-    workspace:
-      host: ${var.staging_workspace_host}
     run_as:
       service_principal_name: ${var.training_spn_name}
     variables:
@@ -42,8 +52,6 @@ targets:
 
   prod:
     mode: production
-    workspace:
-      host: ${var.prod_workspace_host}
     run_as:
       service_principal_name: ${var.serving_spn_name}
     variables:

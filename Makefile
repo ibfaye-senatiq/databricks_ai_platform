@@ -26,7 +26,7 @@ tf-validate:
 	terraform -chdir=infra/terraform validate
 
 dab-validate:
-	databricks bundle validate -t dev --config bundles/foundation_smoke/databricks.yml
-	databricks bundle validate -t dev --config bundles/ml_reference/databricks.yml
-	databricks bundle validate -t dev --config bundles/genai_rag_reference/databricks.yml
-	databricks bundle validate -t dev --config bundles/promotion_and_serving/databricks.yml
+	cd bundles/foundation_smoke && databricks bundle validate -t dev
+	cd bundles/ml_reference && databricks bundle validate -t dev
+	cd bundles/genai_rag_reference && databricks bundle validate -t dev
+	cd bundles/promotion_and_serving && databricks bundle validate -t dev

@@ -19,4 +19,4 @@ resources:
       environments:
         - environment_key: default_serverless
           spec:
-            client: "1"
+            environment_version: "4"

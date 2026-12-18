@@ -61,6 +61,13 @@ def register_candidate_model(
             f"Model F1={metrics.get('f1', 0.0):.4f} below registration threshold {min_f1:.4f}"
         )
 
+    if hasattr(mlflow_client, "create_registered_model"):
+        try:
+            mlflow_client.create_registered_model(uc_model_name)
+        except Exception as exc:
+            if "RESOURCE_ALREADY_EXISTS" not in str(exc):
+                raise
+
     mv = mlflow_client.create_model_version(
         name=uc_model_name,
         source=model_uri,

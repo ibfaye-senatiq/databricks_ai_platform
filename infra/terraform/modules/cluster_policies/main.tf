@@ -1,3 +1,11 @@
+terraform {
+  required_providers {
+    databricks = {
+      source = "databricks/databricks"
+    }
+  }
+}
+
 variable "environment" { type = string }
 variable "cost_center" { type = string }
 variable "owner" { type = string }

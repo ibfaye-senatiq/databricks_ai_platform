@@ -62,15 +62,15 @@ module "identity_security" {
 module "unity_catalog" {
   source = "./modules/unity_catalog"
 
-  environment                = var.environment
-  catalog_name               = local.catalog_name
-  uc_metastore_id            = var.uc_metastore_id
-  workspace_numeric_id       = module.workspace.workspace_numeric_id
-  storage_account_name       = var.storage_account_name
-  access_connector_id        = module.workspace.access_connector_id
-  app_deploy_spn_app_id      = module.identity_security.spn_application_ids["app-deploy"]
-  training_runtime_spn_id    = module.identity_security.spn_application_ids["training-runtime"]
-  serving_runtime_spn_id     = module.identity_security.spn_application_ids["serving-runtime"]
+  environment             = var.environment
+  catalog_name            = local.catalog_name
+  uc_metastore_id         = var.uc_metastore_id
+  workspace_numeric_id    = module.workspace.workspace_numeric_id
+  storage_account_name    = var.storage_account_name
+  access_connector_id     = module.workspace.access_connector_id
+  app_deploy_spn_app_id   = module.identity_security.spn_application_ids["app-deploy"]
+  training_runtime_spn_id = module.identity_security.spn_application_ids["training-runtime"]
+  serving_runtime_spn_id  = module.identity_security.spn_application_ids["serving-runtime"]
 
   providers = {
     databricks         = databricks

@@ -24,7 +24,7 @@ resources:
       environments:
         - environment_key: gov_serverless
           spec:
-            client: "1"
+            environment_version: "4"
 
     model_rollback_job:
       name: "[${bundle.target}] Governance — Emergency Rollback to @previous-champion"
@@ -46,4 +46,4 @@ resources:
       environments:
         - environment_key: gov_serverless
           spec:
-            client: "1"
+            environment_version: "4"

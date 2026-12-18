@@ -1,3 +1,17 @@
+terraform {
+  required_providers {
+    azurerm = {
+      source = "hashicorp/azurerm"
+    }
+    azuread = {
+      source = "hashicorp/azuread"
+    }
+    databricks = {
+      source = "databricks/databricks"
+    }
+  }
+}
+
 variable "resource_group_name" { type = string }
 variable "location" { type = string }
 variable "project_name" { type = string }
@@ -54,7 +68,7 @@ resource "azurerm_key_vault" "this" {
   sku_name                   = "standard"
   purge_protection_enabled   = true
   soft_delete_retention_days = 90
-  enable_rbac_authorization  = true
+  rbac_authorization_enabled = true
   tags                       = var.tags
 }
 

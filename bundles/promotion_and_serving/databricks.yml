@@ -23,11 +23,17 @@ variables:
     default: "release-manager"
 
 targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      source_catalog: workspace
+      environment: free
+      deploy_spn_name: ""
+
   dev:
     mode: development
     default: true
-    workspace:
-      host: ${var.dev_workspace_host}
     variables:
       catalog: ai_dev
       source_catalog: ai_dev
@@ -36,8 +42,6 @@ targets:
 
   staging:
     mode: production
-    workspace:
-      host: ${var.staging_workspace_host}
     run_as:
       service_principal_name: ${var.deploy_spn_name}
     variables:
@@ -48,8 +52,6 @@ targets:
 
   prod:
     mode: production
-    workspace:
-      host: ${var.prod_workspace_host}
     run_as:
       service_principal_name: ${var.deploy_spn_name}
     variables:
