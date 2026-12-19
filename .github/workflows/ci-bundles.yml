@@ -27,11 +27,14 @@ jobs:
         run: ai-platform validate --root .
       - uses: databricks/setup-cli@main
       - name: Validate Declarative Automation Bundles (DABs)
-        if: ${{ secrets.DATABRICKS_DEV_HOST != '' }}
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_DEV_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_DEV_TOKEN }}
         run: |
+          if [ -z "$DATABRICKS_HOST" ]; then
+            echo "DATABRICKS_DEV_HOST secret not set; skipping live bundle validate."
+            exit 0
+          fi
           for bundle in bundles/*; do
             echo "Validating $bundle"
             (cd "$bundle" && databricks bundle validate --strict -t dev)
