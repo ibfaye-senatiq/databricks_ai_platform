@@ -18,13 +18,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
       - name: Install dependencies
-        run: uv pip install --system -e ".[dev]"
+        run: |
+          uv venv
+          uv pip install -e ".[dev]"
       - name: Ruff Lint
-        run: ruff check src tests bundles
+        run: .venv/bin/ruff check src tests bundles
       - name: Unit Tests
-        run: pytest tests/unit -v
+        run: .venv/bin/pytest tests/unit -v
       - name: Platform Policy & Ownership Validation
-        run: ai-platform validate --root .
+        run: .venv/bin/ai-platform validate --root .
       - uses: databricks/setup-cli@main
       - name: Validate Declarative Automation Bundles (DABs)
         env:
