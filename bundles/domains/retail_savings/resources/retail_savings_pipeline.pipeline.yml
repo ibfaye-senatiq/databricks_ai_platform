@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    retail_savings_pipeline:
+      name: "[${bundle.target}] Domain Retail Savings — REER+ & FlexiFonds SDP"
+      catalog: ${var.catalog}
+      target: gold
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src/pipelines/retail_savings
+      libraries:
+        - glob:
+            include: ../src/pipelines/retail_savings/transformations/**
+      tags:
+        cost_center: cc-retail-savings
+        environment: ${var.environment}
+        workload: dataops
+        owner: retail-savings-team
+        project: databricks-ai-platform

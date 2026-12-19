@@ -1,0 +1,60 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: urn:databricks-ai-platform:retail_savings:reer_plus_summary_gold
+name: reer_plus_summary_gold
+version: 1.0.0
+status: active
+domain: retail_savings
+dataProduct: reer-plus-contributions
+
+description:
+  purpose: Member-level REER+ Class A share contribution summary and estimated 30% tax credits.
+  owner: retail-savings-team
+  costCenter: cc-retail-savings
+
+servers:
+  - environment: free
+    type: databricks
+    catalog: workspace
+    schema: gold
+  - environment: dev
+    type: databricks
+    catalog: domain_retail_savings_dev
+    schema: gold
+  - environment: prod
+    type: databricks
+    catalog: domain_retail_savings_prod
+    schema: gold
+
+schema:
+  - name: reer_plus_summary_gold
+    physicalType: delta
+    properties:
+      - name: member_id
+        logicalType: string
+        required: true
+        primaryKey: true
+      - name: total_contributed_cad
+        logicalType: number
+        required: true
+      - name: est_federal_credit_cad
+        logicalType: number
+        required: true
+      - name: est_quebec_credit_cad
+        logicalType: number
+        required: true
+      - name: est_total_extra_credit_cad
+        logicalType: number
+        required: true
+
+slaProperties:
+  - property: freshness
+    value: 24
+    unit: hours
+
+tags:
+  - cost_center:cc-retail-savings
+  - domain:retail_savings
+  - legal_entity:fonds_ftq
+  - compliance:law_25
+  - classification:confidential
