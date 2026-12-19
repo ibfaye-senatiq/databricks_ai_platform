@@ -1,0 +1,75 @@
+# Starter Open Data Contract Standard (ODCS) example
+# Demonstrates machine-readable producer/consumer contracts for V2 Data Mesh domains.
+apiVersion: v3.0.0
+kind: DataContract
+id: urn:databricks-ai-platform:gold:customer_churn_features
+name: customer_churn_features
+version: 1.0.0
+status: active
+domain: customer-analytics
+dataProduct: customer-churn-ml
+
+description:
+  purpose: Curated ML-ready customer churn feature dataset with Delta CDF enabled.
+  owner: ai-platform-team
+  costCenter: cc-ai-engineering
+
+servers:
+  - environment: dev
+    type: databricks
+    catalog: ai_dev
+    schema: gold
+  - environment: staging
+    type: databricks
+    catalog: ai_staging
+    schema: gold
+  - environment: prod
+    type: databricks
+    catalog: ai_prod
+    schema: gold
+
+schema:
+  - name: customer_churn_features
+    physicalType: delta
+    properties:
+      - name: customer_id
+        logicalType: string
+        required: true
+        primaryKey: true
+      - name: tenure_months
+        logicalType: integer
+        required: true
+        quality:
+          - rule: range
+            min: 0
+            max: 600
+      - name: monthly_spend
+        logicalType: number
+        required: true
+        quality:
+          - rule: range
+            min: 0.0
+            max: 100000.0
+      - name: support_tickets_90d
+        logicalType: integer
+        required: true
+      - name: spend_per_month_ratio
+        logicalType: number
+        required: true
+      - name: churned
+        logicalType: integer
+        required: true
+
+slaProperties:
+  - property: freshness
+    value: 24
+    unit: hours
+  - property: availability
+    value: 99.5
+    unit: percent
+
+tags:
+  - cost_center:cc-ai-engineering
+  - owner:ai-platform-team
+  - project:databricks-ai-platform
+  - classification:internal
