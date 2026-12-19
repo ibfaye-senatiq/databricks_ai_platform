@@ -1,0 +1,52 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: urn:databricks-ai-platform:corporate_financing:corporate_exposure_by_sector
+name: corporate_exposure_by_sector
+version: 1.0.0
+status: active
+domain: corporate_financing
+dataProduct: corporate-deal-exposure
+
+description:
+  purpose: Aggregated B2B capital commitments across Quebec sector verticals.
+  owner: corporate-financing-team
+  costCenter: cc-corporate-financing
+
+servers:
+  - environment: free
+    type: databricks
+    catalog: workspace
+    schema: gold
+  - environment: dev
+    type: databricks
+    catalog: domain_corporate_financing_dev
+    schema: gold
+  - environment: prod
+    type: databricks
+    catalog: domain_corporate_financing_prod
+    schema: gold
+
+schema:
+  - name: corporate_exposure_by_sector
+    physicalType: delta
+    properties:
+      - name: sector_vertical
+        logicalType: string
+        required: true
+        primaryKey: true
+      - name: deal_count
+        logicalType: integer
+        required: true
+      - name: total_committed_cad
+        logicalType: number
+        required: true
+
+slaProperties:
+  - property: freshness
+    value: 24
+    unit: hours
+
+tags:
+  - cost_center:cc-corporate-financing
+  - domain:corporate_financing
+  - classification:confidential

@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    corporate_financing_pipeline:
+      name: "[${bundle.target}] Domain Corporate Financing — Entreprises SDP"
+      catalog: ${var.catalog}
+      target: gold
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src/pipelines/corporate_financing
+      libraries:
+        - glob:
+            include: ../src/pipelines/corporate_financing/transformations/**
+      tags:
+        cost_center: cc-corporate-financing
+        environment: ${var.environment}
+        workload: dataops
+        owner: corporate-financing-team
+        project: databricks-ai-platform

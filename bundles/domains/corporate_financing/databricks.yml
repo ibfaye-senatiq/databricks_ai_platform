@@ -5,6 +5,9 @@
 bundle:
   name: domain_corporate_financing
 
+include:
+  - resources/*.yml
+
 variables:
   catalog:
     description: Domain-isolated Unity Catalog name
