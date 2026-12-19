@@ -46,6 +46,7 @@ databricks bundle init ./templates/genai-rag-workload
 - [Platform Architecture](docs/architecture.md) — Ownership boundaries, 12-SPN OIDC model, hybrid Private Link networking, Lakeflow SDP strategy, and CI/CD workflows.
 - [Python Platform Library](docs/python_library.md) — Detailed API reference for every module under `src/ai_platform/`.
 - [Infrastructure, Bundles, SQL & Templates](docs/infrastructure_and_bundles.md) — Terraform modules, DAB bundles/jobs/pipelines, AI Gateway config, SQL assets, and Free Edition testing notes.
+- [Multi-Repository & Branching Strategy](docs/branching_strategy.md) — Trunk-based Git flow, SemVer release tags, and target 6-repository enterprise split.
 - [Implementation Plan](docs/implementation_plan.md) — Original platform blueprint and phased roadmap.
 
 ## Phase 6 Roadmap (Deferred Post-MVP)
