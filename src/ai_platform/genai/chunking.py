@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ai_platform.genai.pii import redact_pii
@@ -26,6 +27,7 @@ def chunk_document(
     chunk_size: int = 800,
     chunk_overlap: int = 120,
     enforce_pii_redaction: bool = True,
+    custom_redactor: Callable[[str], str] | None = None,
 ) -> list[DocumentChunk]:
     """Redact PII upstream and split text into deterministic overlapping chunks."""
     if chunk_size <= 0:
@@ -36,7 +38,7 @@ def chunk_document(
     pii_redacted = False
     clean_text = text
     if enforce_pii_redaction:
-        redaction = redact_pii(text)
+        redaction = redact_pii(text, custom_redactor=custom_redactor)
         clean_text = redaction.redacted_text
         pii_redacted = redaction.had_pii
 
