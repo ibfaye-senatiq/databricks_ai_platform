@@ -2,12 +2,6 @@ name: CI — Bundles & Platform Library
 
 on:
   pull_request:
-    paths:
-      - "src/**"
-      - "bundles/**"
-      - "sql/**"
-      - "tests/**"
-      - "pyproject.toml"
   push:
     branches: ["main"]
 
