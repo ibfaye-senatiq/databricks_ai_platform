@@ -1,5 +1,7 @@
+import pytest
+
 from ai_platform.genai.chunking import chunk_document
-from ai_platform.genai.pii import contains_pii, redact_pii
+from ai_platform.genai.pii import build_presidio_redactor, contains_pii, redact_pii
 
 
 def test_redact_pii_replaces_sensitive_entities() -> None:
@@ -10,6 +12,25 @@ def test_redact_pii_replaces_sensitive_entities() -> None:
     assert not contains_pii(result.redacted_text)
     assert "[REDACTED_EMAIL]" in result.redacted_text
     assert "[REDACTED_SSN]" in result.redacted_text
+
+
+def test_redact_pii_runs_custom_redactor_before_regex() -> None:
+    raw = "Customer Jane Doe emailed jane.doe@example.com."
+
+    def fake_presidio(text: str) -> str:
+        return text.replace("Jane Doe", "[REDACTED_PERSON]")
+
+    result = redact_pii(raw, custom_redactor=fake_presidio)
+    assert result.had_pii
+    assert result.entity_counts["CUSTOM_REDACTOR"] == 1
+    assert result.entity_counts["EMAIL"] == 1
+    assert "[REDACTED_PERSON]" in result.redacted_text
+    assert "[REDACTED_EMAIL]" in result.redacted_text
+
+
+def test_build_presidio_redactor_raises_helpful_error_when_missing() -> None:
+    with pytest.raises(ImportError, match="Microsoft Presidio is not installed"):
+        build_presidio_redactor()
 
 
 def test_chunk_document_redacts_upstream_and_is_deterministic() -> None:
