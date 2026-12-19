@@ -2,9 +2,6 @@ name: Infra Terraform CI/CD
 
 on:
   pull_request:
-    paths:
-      - "infra/terraform/**"
-      - ".github/workflows/infra-terraform.yml"
   push:
     branches: ["main"]
     paths:
