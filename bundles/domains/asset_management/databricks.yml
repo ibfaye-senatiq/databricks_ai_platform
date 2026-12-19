@@ -1,0 +1,40 @@
+# Domain Bundle: Asset Management & Treasury
+# Scope: Portfolio & liquidity management, semi-annual NAV determination,
+# ESG integration, and economic impact tracking.
+
+bundle:
+  name: domain_asset_management
+
+variables:
+  catalog:
+    description: Domain-isolated Unity Catalog name
+  environment:
+    description: Target environment (free, dev, staging, prod)
+  domain:
+    default: asset_management
+
+targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      environment: free
+
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: domain_asset_management_dev
+      environment: dev
+
+  staging:
+    mode: production
+    variables:
+      catalog: domain_asset_management_staging
+      environment: staging
+
+  prod:
+    mode: production
+    variables:
+      catalog: domain_asset_management_prod
+      environment: prod

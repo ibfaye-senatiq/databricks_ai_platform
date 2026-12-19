@@ -1,0 +1,41 @@
+# Domain Bundle: Retail Savings & Advisory (Particuliers)
+# Scope: REER+ (Class A, 30% tax credits), FlexiFonds (separate legal entity —
+# isolate in dedicated schemas/grants), Advisory/KYC, and Workplace Savings.
+# Privacy: High PII sensitivity (Law 25).
+
+bundle:
+  name: domain_retail_savings
+
+variables:
+  catalog:
+    description: Domain-isolated Unity Catalog name
+  environment:
+    description: Target environment (free, dev, staging, prod)
+  domain:
+    default: retail_savings
+
+targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      environment: free
+
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: domain_retail_savings_dev
+      environment: dev
+
+  staging:
+    mode: production
+    variables:
+      catalog: domain_retail_savings_staging
+      environment: staging
+
+  prod:
+    mode: production
+    variables:
+      catalog: domain_retail_savings_prod
+      environment: prod

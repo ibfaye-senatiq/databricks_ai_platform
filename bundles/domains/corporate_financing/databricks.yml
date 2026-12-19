@@ -1,0 +1,40 @@
+# Domain Bundle: Corporate Financing & Private Equity (Entreprises)
+# Scope: Direct corporate investments, Regional & Real Estate funds,
+# and Quebec sector verticals (aerospace, agri-food, life sciences, IT, etc.).
+
+bundle:
+  name: domain_corporate_financing
+
+variables:
+  catalog:
+    description: Domain-isolated Unity Catalog name
+  environment:
+    description: Target environment (free, dev, staging, prod)
+  domain:
+    default: corporate_financing
+
+targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      environment: free
+
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: domain_corporate_financing_dev
+      environment: dev
+
+  staging:
+    mode: production
+    variables:
+      catalog: domain_corporate_financing_staging
+      environment: staging
+
+  prod:
+    mode: production
+    variables:
+      catalog: domain_corporate_financing_prod
+      environment: prod

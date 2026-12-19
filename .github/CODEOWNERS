@@ -1,0 +1,12 @@
+# CODEOWNERS — Trunk-based domain & platform ownership gates
+# Replace placeholder team handles with your real GitHub teams.
+
+/infra/terraform/                         @ibfaye-senatiq
+/policies/                                @ibfaye-senatiq
+/src/ai_platform/                         @ibfaye-senatiq
+/.github/workflows/                       @ibfaye-senatiq
+
+/bundles/domains/retail_savings/          @ibfaye-senatiq
+/bundles/domains/corporate_financing/     @ibfaye-senatiq
+/bundles/domains/asset_management/        @ibfaye-senatiq
+/bundles/domains/governance_compliance/   @ibfaye-senatiq

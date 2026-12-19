@@ -1,0 +1,40 @@
+# Domain Bundle: Governance, Risk, Compliance & Enabling Domains
+# Scope: Dual regulatory (Quebec statute, AMF, FlexiFonds dealer compliance),
+# Law 25 privacy obligations, digital onboarding/transfers, and economic education.
+
+bundle:
+  name: domain_governance_compliance
+
+variables:
+  catalog:
+    description: Domain-isolated Unity Catalog name
+  environment:
+    description: Target environment (free, dev, staging, prod)
+  domain:
+    default: governance_compliance
+
+targets:
+  free:
+    mode: development
+    variables:
+      catalog: workspace
+      environment: free
+
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: domain_governance_compliance_dev
+      environment: dev
+
+  staging:
+    mode: production
+    variables:
+      catalog: domain_governance_compliance_staging
+      environment: staging
+
+  prod:
+    mode: production
+    variables:
+      catalog: domain_governance_compliance_prod
+      environment: prod
