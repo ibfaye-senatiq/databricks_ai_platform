@@ -123,3 +123,49 @@ flowchart LR
 2. **Coexist cleanly:** Use Unity Catalog, Delta Sharing, or Lakehouse Federation to expose V1 tables read-only to V2 during transition—never duplicate raw pipelines prematurely.
 3. **Prove parity before cutover:** Compare row counts, business KPIs, and FinOps cost per workload between V1 and V2 before switching BI/downstream consumers.
 4. **Retire V1 domain by domain:** Decommission legacy V1 jobs as soon as consumers move, turning V2 into immediate cost and maintenance savings.
+
+---
+
+## 5. Dual-Workspace Production Topology & Initial Domains
+
+To isolate Core/Platform production workloads from self-service and domain-specific pipelines, V2 uses **two Production workspaces attached to the same shared Unity Catalog Metastore** (governed once, never copied):
+
+```mermaid
+flowchart LR
+    subgraph CORE_WS["Prod Workspace 1: Core & Platform\n(dbw-aiplat-prod)"]
+        CORE_JOBS["Canonical, MDM, Core ML & AI Gateway"]
+    end
+
+    subgraph UC["Shared Unity Catalog Metastore"]
+        CORE_CAT["core_prod / mdm_prod / ai_prod"]
+        D_RET["domain_retail_savings_prod\n(incl. FlexiFonds isolated schema)"]
+        D_CRP["domain_corporate_financing_prod"]
+        D_AMG["domain_asset_management_prod"]
+        D_GRC["domain_governance_compliance_prod"]
+        CORE_CAT -->|"Read-only UC grants\n+ ODCS Data Contracts"| D_RET
+        CORE_CAT -->|"Read-only UC grants\n+ ODCS Data Contracts"| D_CRP
+        CORE_CAT -->|"Read-only UC grants\n+ ODCS Data Contracts"| D_AMG
+        CORE_CAT -->|"Read-only UC grants\n+ ODCS Data Contracts"| D_GRC
+    end
+
+    subgraph DOM_WS["Prod Workspace 2: Self-Service & Domains\n(dbw-aiplat-domains-prod)"]
+        DOM_JOBS["Domain DABs (Lakeflow SDP, Star Schemas,\nBI, AI/BI, Self-Service)"]
+    end
+
+    CORE_WS --> CORE_CAT
+    DOM_WS --> D_RET
+    DOM_WS --> D_CRP
+    DOM_WS --> D_AMG
+    DOM_WS --> D_GRC
+```
+
+> **Branching note:** Do **not** use long-lived `data-domain-<domain>` Git branches. Use **folder-per-domain on trunk-based `main`** (`bundles/domains/<domain>/` with `.github/CODEOWNERS`) during MVP, and graduate each folder to its own **`data-domain-<domain>` repository** when team size warrants it.
+
+### Initial Domain Portfolio
+
+| Domain (`bundles/domains/`) | Catalog (`prod`) | Sub-Domains & Scope | Key Governance / Regulatory Considerations |
+| :--- | :--- | :--- | :--- |
+| **`retail_savings`** (*Particuliers*) | `domain_retail_savings_prod` | **REER+** (Class A shares, 30% tax credits, semi-annual valuation), **FlexiFonds** (*Prudent*, *Équilibré*, *Croissance*, capital-protected notes), **Advisory / *Services-conseils*** (KYC, investor profiling, *Mon plan de match*), **Workplace Savings** (payroll deduction, local reps) | **Strict legal-entity separation:** Isolate *FlexiFonds de solidarité FTQ inc.* data in dedicated schemas/grants (separate dealer compliance, no 30% tax credit mixing). High PII sensitivity (**Law 25** KYC/payroll data). |
+| **`corporate_financing`** (*Entreprises*) | `domain_corporate_financing_prod` | Direct corporate investments (equity, VC, unsecured loans, succession), Regional funds (*Fonds régionaux*), Real estate (*Fonds immobilier*), Sector verticals (aerospace, agri-food, life sciences, IT/telecom, energy, manufacturing, mining, transport, social economy) | Confidential deal-flow & valuation data; row/column-level access by sector team; strict lineage for semi-annual valuation inputs. |
+| **`asset_management`** (*Asset Management & Treasury*) | `domain_asset_management_prod` | Portfolio & liquidity management (illiquid PE/SME vs. liquid public markets), Semi-annual NAV determination, ESG integration & economic impact tracking | Reproducible point-in-time Delta snapshots for NAV audits; cross-domain read-only inputs from `corporate_financing` and `retail_savings`. |
+| **`governance_compliance`** (*GRC & Enabling*) | `domain_governance_compliance_prod` | Dual regulatory & legal (founding Quebec statute, **AMF**, FlexiFonds mutual fund dealer compliance, **Law 25** privacy), Digital channels & operations (onboarding, external transfers), Economic education | Append-only audit tables (`delta.appendOnly = true`), Law 25 consent/masking/retention enforcement, PII redaction upstream of any GenAI indexing. |
