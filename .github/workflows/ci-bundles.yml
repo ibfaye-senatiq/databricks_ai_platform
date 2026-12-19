@@ -9,7 +9,7 @@ on:
       - "tests/**"
       - "pyproject.toml"
   push:
-    branches: ["main", "develop"]
+    branches: ["main"]
 
 jobs:
   lint-test-validate:

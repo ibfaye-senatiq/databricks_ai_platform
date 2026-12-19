@@ -2,7 +2,7 @@ name: CD — Staging Deployment
 
 on:
   push:
-    branches: ["develop"]
+    branches: ["main"]
     paths:
       - "src/**"
       - "bundles/**"
