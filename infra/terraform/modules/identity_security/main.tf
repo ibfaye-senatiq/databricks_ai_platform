@@ -66,8 +66,8 @@ resource "azurerm_key_vault" "this" {
   resource_group_name        = var.resource_group_name
   tenant_id                  = data.azurerm_client_config.current.tenant_id
   sku_name                   = "standard"
-  purge_protection_enabled   = true
-  soft_delete_retention_days = 90
+  purge_protection_enabled   = var.environment == "prod"
+  soft_delete_retention_days = var.environment == "prod" ? 90 : 7
   rbac_authorization_enabled = true
   tags                       = var.tags
 }
