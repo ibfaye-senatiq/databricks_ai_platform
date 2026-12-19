@@ -88,14 +88,17 @@ def run_platform_validation(root: Path) -> list[ValidationFinding]:
                 bundle_errors.append(f"{yml_file.relative_to(root)}: invalid YAML ({exc})")
                 continue
 
-            jobs = (data.get("resources") or {}).get("jobs") or {}
-            for job_key, job_spec in jobs.items():
-                tags = job_spec.get("tags") or {}
-                missing_tags = [t for t in REQUIRED_FINOPS_TAGS if t not in tags]
-                if missing_tags:
-                    bundle_errors.append(
-                        f"{yml_file.relative_to(root)}:{job_key} missing tags {missing_tags}"
-                    )
+            resources = data.get("resources") or {}
+            for resource_type in ("jobs", "pipelines"):
+                items = resources.get(resource_type) or {}
+                for item_key, item_spec in items.items():
+                    tags = item_spec.get("tags") or {}
+                    missing_tags = [t for t in REQUIRED_FINOPS_TAGS if t not in tags]
+                    if missing_tags:
+                        bundle_errors.append(
+                            f"{yml_file.relative_to(root)}:{resource_type}.{item_key} "
+                            f"missing tags {missing_tags}"
+                        )
     findings.append(
         ValidationFinding(
             check="dab_yaml_and_finops_tags",
