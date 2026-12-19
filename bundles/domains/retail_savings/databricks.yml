@@ -6,6 +6,9 @@
 bundle:
   name: domain_retail_savings
 
+include:
+  - resources/*.yml
+
 variables:
   catalog:
     description: Domain-isolated Unity Catalog name
