@@ -50,12 +50,13 @@ module "workspace" {
 module "identity_security" {
   source = "./modules/identity_security"
 
-  resource_group_name = azurerm_resource_group.this.name
-  location            = azurerm_resource_group.this.location
-  project_name        = var.project_name
-  environment         = var.environment
-  github_org_repo     = var.github_org_repo
-  tags                = local.common_tags
+  resource_group_name   = azurerm_resource_group.this.name
+  location              = azurerm_resource_group.this.location
+  project_name          = var.project_name
+  environment           = var.environment
+  github_org_repo       = var.github_org_repo
+  key_vault_name_suffix = var.key_vault_name_suffix
+  tags                  = local.common_tags
 
   depends_on = [module.workspace]
 }

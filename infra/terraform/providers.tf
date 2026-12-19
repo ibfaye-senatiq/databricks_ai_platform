@@ -27,11 +27,11 @@ provider "azurerm" {
       purge_soft_delete_on_destroy = false
     }
   }
-  use_oidc = true
+  # Uses ARM_USE_OIDC=true in GitHub Actions; falls back to `az login` locally.
 }
 
 provider "azuread" {
-  use_oidc = true
+  # Uses ARM_USE_OIDC=true in GitHub Actions; falls back to `az login` locally.
 }
 
 provider "databricks" {

@@ -17,6 +17,10 @@ variable "location" { type = string }
 variable "project_name" { type = string }
 variable "environment" { type = string }
 variable "github_org_repo" { type = string }
+variable "key_vault_name_suffix" {
+  type    = string
+  default = ""
+}
 variable "tags" { type = map(string) }
 
 data "azurerm_client_config" "current" {}
@@ -61,7 +65,7 @@ resource "databricks_service_principal" "workspace_spn" {
 
 # Azure Key Vault backing the Databricks Secret Scope
 resource "azurerm_key_vault" "this" {
-  name                       = "kv-${var.project_name}-${var.environment}"
+  name                       = var.key_vault_name_suffix != "" ? "kv-${var.project_name}-${var.environment}-${var.key_vault_name_suffix}" : "kv-${var.project_name}-${var.environment}"
   location                   = var.location
   resource_group_name        = var.resource_group_name
   tenant_id                  = data.azurerm_client_config.current.tenant_id

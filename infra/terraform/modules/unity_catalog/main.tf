@@ -39,7 +39,7 @@ resource "databricks_storage_credential" "this" {
 
 resource "databricks_external_location" "this" {
   name            = "ext_${var.catalog_name}"
-  url             = "abfss://${var.catalog_name}@${var.storage_account_name}.dfs.core.windows.net/"
+  url             = "abfss://${replace(var.catalog_name, "_", "-")}@${var.storage_account_name}.dfs.core.windows.net/"
   credential_name = databricks_storage_credential.this.id
 }
 

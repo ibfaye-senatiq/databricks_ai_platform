@@ -99,3 +99,9 @@ variable "public_network_access_enabled" {
   type        = bool
   default     = false
 }
+
+variable "key_vault_name_suffix" {
+  description = "Optional suffix appended to the globally unique Azure Key Vault name (does not affect the Databricks secret scope name)."
+  type        = string
+  default     = ""
+}
