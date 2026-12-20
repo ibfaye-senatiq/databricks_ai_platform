@@ -4,6 +4,7 @@
 SELECT
   DATE_TRUNC('day', u.usage_date)                          AS usage_day,
   COALESCE(u.custom_tags['environment'], 'UNTAGGED')       AS environment,
+  COALESCE(u.custom_tags['domain'], 'platform')            AS domain,
   COALESCE(u.custom_tags['cost_center'], 'UNTAGGED')       AS cost_center,
   COALESCE(u.custom_tags['workload'], 'UNTAGGED')          AS workload,
   COALESCE(u.custom_tags['owner'], 'UNTAGGED')             AS owner,

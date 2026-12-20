@@ -77,15 +77,17 @@ flowchart TB
 | **GenAIOps (PII Redact, Chunking, Prompt Registry, Tracing, 4D Eval)** | **✅ Proven in MVP** | `src/ai_platform/genai/`, `bundles/genai_rag_reference/` |
 | **Centralized AI Gateway (Guardrails, Fallback, Payload Logging)** | **✅ Proven in MVP** | `bundles/promotion_and_serving/resources/serving_endpoints.yml` |
 | **GitHub Governance (Branch Protection, Env Gates, Trunk-based `main`)** | **✅ Live** | `.github/workflows/`, `docs/branching_strategy.md` |
-| **OPA/Conftest Policy-as-Code & FinOps Tag Checks** | **✅ Live in CI** | `policies/dab.rego`, `policies/terraform.rego`, `ci-bundles.yml` |
+| **OPA/Conftest Policy-as-Code & FinOps Tag Checks** | **✅ Live in CI** | `policies/dab.rego` (incl. `bundles/domains/`), `policies/terraform.rego`, `trivy`, `pip-audit` |
 | **Pluggable PII Masking (Presidio hook + UC Column Mask SQL)** | **🟡 Starter** | `src/ai_platform/genai/pii.py`, `sql/governance/pii_column_masks.sql` |
 | **ML Drift Detection (`compute_psi`, `evaluate_drift`)** | **🟡 Starter** | `src/ai_platform/ml/monitoring.py` (ready to wire into Lakehouse Monitoring) |
-| **Data Contracts (ODCS YAML)** | **🟡 Starter** | `contracts/customer_churn_features.odcs.yaml` |
-| **Real Ingestion Sources (Auto Loader / Lakeflow Connect / Service Bus)** | **⏳ Scale-Out** | Replace sample Bronze rows per domain |
-| **Domain-Scoped Catalogs (`core_*`, `mdm_*`, `<domain>_*`)** | **⏳ Scale-Out** | Split catalogs once 2+ domain teams onboard |
-| **Azure Policy + Serverless Budget Policies** | **⏳ Scale-Out** | Runtime cloud & serverless DBU enforcement |
-| **Self-Service Access Workflows & Internal Marketplace** | **⏳ Scale-Out** | Group-based UC access requests + AI/BI discovery |
-| **Unified Platform Observability AI/BI Dashboard** | **⏳ Scale-Out** | Combine SDP quality, SLAs, drift, RAG eval, and FinOps cost |
+| **Data Contracts (ODCS v3 YAML + CI Validation)** | **✅ Enforced in CI** | `contracts/*.odcs.yaml`, checked by `ai-platform validate` (`odcs_data_contracts`) |
+| **Multi-Domain FinOps Tagging (Cluster Policy Regex + Domain SQL)** | **✅ Ready** | `modules/cluster_policies` (`regex` on `cost_center`/`owner`), `sql/finops/cost_by_workload_and_tag.sql` |
+| **Real Ingestion Sources (Auto Loader / Lakeflow Connect / Service Bus)** | **⏳ Scale-Out (P1)** | Replace sample Bronze rows per domain |
+| **Domain-Scoped Catalogs (`core_*`, `mdm_*`, `<domain>_*`)** | **⏳ Scale-Out (P1)** | Split catalogs in Terraform once 2+ domain teams onboard; then add `bundles/domains/*` to `cd-staging.yml` |
+| **Azure Policy + Serverless Budget Policies** | **⏳ Scale-Out (P2)** | Runtime cloud & serverless DBU enforcement |
+| **Self-Service Developer Portal, APIs & Access Workflows (§5)** | **⏳ Deferred (P2)** | MVP uses `templates/` + `databricks bundle init` and Git PRs (`CODEOWNERS`) |
+| **Unified Platform Observability AI/BI Dashboard** | **⏳ Scale-Out (P2)** | Combine SDP quality, SLAs, drift, RAG eval, and FinOps cost |
+| **AIOps Event Model, Anomaly Detection, RCA & R0–R4 Remediation (WS06)** | **⏳ Deferred (P2/P3)** | Not in MVP scope; implement after telemetry & FinOps baseline mature |
 
 ---
 
