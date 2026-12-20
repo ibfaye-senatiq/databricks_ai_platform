@@ -77,28 +77,32 @@ flowchart TB
 | **GenAIOps (PII Redact, Chunking, Prompt Registry, Tracing, 4D Eval)** | **✅ Proven in MVP** | `src/ai_platform/genai/`, `bundles/genai_rag_reference/` |
 | **Centralized AI Gateway (Guardrails, Fallback, Payload Logging)** | **✅ Proven in MVP** | `bundles/promotion_and_serving/resources/serving_endpoints.yml` |
 | **GitHub Governance (Branch Protection, Env Gates, Trunk-based `main`)** | **✅ Live** | `.github/workflows/`, `docs/branching_strategy.md` |
-| **OPA/Conftest Policy-as-Code & FinOps Tag Checks** | **✅ Live in CI** | `policies/dab.rego`, `policies/terraform.rego`, `ci-bundles.yml` |
+| **OPA/Conftest Policy-as-Code & FinOps Tag Checks** | **✅ Live in CI** | `policies/dab.rego` (incl. `bundles/domains/`), `policies/terraform.rego`, `trivy`, `pip-audit` |
 | **Pluggable PII Masking (Presidio hook + UC Column Mask SQL)** | **🟡 Starter** | `src/ai_platform/genai/pii.py`, `sql/governance/pii_column_masks.sql` |
 | **ML Drift Detection (`compute_psi`, `evaluate_drift`)** | **🟡 Starter** | `src/ai_platform/ml/monitoring.py` (ready to wire into Lakehouse Monitoring) |
-| **Data Contracts (ODCS YAML)** | **🟡 Starter** | `contracts/customer_churn_features.odcs.yaml` |
-| **Real Ingestion Sources (Auto Loader / Lakeflow Connect / Service Bus)** | **⏳ Scale-Out** | Replace sample Bronze rows per domain |
-| **Domain-Scoped Catalogs (`core_*`, `mdm_*`, `<domain>_*`)** | **⏳ Scale-Out** | Split catalogs once 2+ domain teams onboard |
-| **Azure Policy + Serverless Budget Policies** | **⏳ Scale-Out** | Runtime cloud & serverless DBU enforcement |
-| **Self-Service Access Workflows & Internal Marketplace** | **⏳ Scale-Out** | Group-based UC access requests + AI/BI discovery |
-| **Unified Platform Observability AI/BI Dashboard** | **⏳ Scale-Out** | Combine SDP quality, SLAs, drift, RAG eval, and FinOps cost |
+| **Data Contracts (ODCS v3 YAML + CI Validation)** | **✅ Enforced in CI** | `contracts/*.odcs.yaml`, checked by `ai-platform validate` (`odcs_data_contracts`) |
+| **Multi-Domain FinOps Tagging (Cluster Policy Regex + Domain SQL)** | **✅ Ready** | `modules/cluster_policies` (`regex` on `cost_center`/`owner`), `sql/finops/cost_by_workload_and_tag.sql` |
+| **Real Ingestion Sources (Auto Loader / Lakeflow Connect / Service Bus)** | **⏳ Scale-Out (P1)** | Replace sample Bronze rows per domain |
+| **Domain-Scoped Catalogs (`core_*`, `mdm_*`, `<domain>_*`)** | **⏳ Scale-Out (P1)** | Split catalogs in Terraform once 2+ domain teams onboard; then add `bundles/domains/*` to `cd-staging.yml` |
+| **Azure Policy + Serverless Budget Policies** | **⏳ Scale-Out (P2)** | Runtime cloud & serverless DBU enforcement |
+| **Self-Service Developer Portal, APIs & Access Workflows (§5)** | **⏳ Deferred (P2)** | MVP uses `templates/` + `databricks bundle init` and Git PRs (`CODEOWNERS`) |
+| **Unified Platform Observability AI/BI Dashboard** | **⏳ Scale-Out (P2)** | Combine SDP quality, SLAs, drift, RAG eval, and FinOps cost |
+| **AIOps Event Model, Anomaly Detection, RCA & R0–R4 Remediation (WS06)** | **⏳ Deferred (P2/P3)** | Not in MVP scope; implement after telemetry & FinOps baseline mature |
 
 ---
 
 ## 3. MVP Repo → Target 6-Repository Mapping
 
-| Target Enterprise Repository | Current Location in This MVP | Split Trigger |
-| :--- | :--- | :--- |
-| **`data-platform-infra`** | `infra/terraform/`, `sql/governance/`, `sql/finops/` | First permanent Azure environment |
-| **`data-platform-framework`** | `src/ai_platform/` (published as SemVer wheel) | When 2+ workload repos consume it |
-| **`data-platform-ci-templates`** | `.github/workflows/`, `policies/`, `templates/` | When 2+ repos share CI/OPA templates |
-| **`data-core-canonical`** | Reference ETL in `bundles/ml_reference/` | First shared enterprise entity (`Client`, `Contrat`) |
-| **`data-core-mdm`** | *New repo* (match & merge + Service Bus events) | MDM team onboarding |
-| **`data-domain-<domain>`** | `bundles/ml_reference/`, `bundles/genai_rag_reference/`, `contracts/` | Per domain team onboarding |
+| Target Enterprise Repository (Canonical) | Blueprint §9 Cross-Reference | Current Location in This MVP | Split Trigger |
+| :--- | :--- | :--- | :--- |
+| **`data-platform-infra`** | `dbx-platform-foundation` *(+ FinOps SQL until P2 split)* | `infra/terraform/`, `sql/governance/`, `sql/finops/` | First permanent Azure environment |
+| **`data-platform-framework`** | `dbx-data-ai-toolkit` | `src/ai_platform/` (published as SemVer wheel) | When 2+ workload repos consume it |
+| **`data-platform-ci-templates`** | `dbx-engineering-standards` + `dbx-devsecops` | `.github/workflows/`, `policies/`, `templates/` | When 2+ repos share CI/OPA templates |
+| **`data-core-canonical`** | Shared core domain repo | Reference ETL in `bundles/ml_reference/` | First shared enterprise entity (`Client`, `Contrat`) |
+| **`data-core-mdm`** | Shared core domain repo | *New repo* (match & merge + Service Bus events) | MDM team onboarding |
+| **`data-domain-<domain>`** | Domain-owned workload repos | `bundles/domains/<domain>/`, `bundles/ml_reference/`, `bundles/genai_rag_reference/`, `contracts/` | Per domain team onboarding |
+
+> **Blueprint alignment note:** [Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx](Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx) (§9) also lists `dbx-aiops` and `dbx-finops` as future platform repos. Keep AIOps (WS06) and dedicated FinOps automation inside this canonical topology until P2/P3 maturity warrants splitting them out.
 
 See [branching_strategy.md](branching_strategy.md) for the exact Git branching and SemVer release model per repository.
 

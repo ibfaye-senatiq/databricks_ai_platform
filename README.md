@@ -43,7 +43,8 @@ databricks bundle init ./templates/genai-rag-workload
 
 ## Documentation
 
-- [V2 Target Enterprise Architecture](docs/target_architecture.md) — Full 5-plane target architecture, MVP-vs-scale-out maturity matrix, 6-repo mapping, and V1 → V2 Strangler-Fig migration strategy.
+- [Updated Framework Blueprint (DOCX)](docs/Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx) — Productized Data & AI Engineering Framework covering self-service, Data Mesh, 9 workstreams, AIOps safety model, and KPIs.
+- [V2 Target Enterprise Architecture](docs/target_architecture.md) — Full 5-plane target architecture, MVP-vs-scale-out maturity matrix (incl. P2/P3 deferrals), 6-repo mapping (reconciled with Blueprint §9), and V1 → V2 Strangler-Fig migration strategy.
 - [Platform Architecture](docs/architecture.md) — Ownership boundaries, 12-SPN OIDC model, hybrid Private Link networking, Lakeflow SDP strategy, and CI/CD workflows.
 - [Python Platform Library](docs/python_library.md) — Detailed API reference for every module under `src/ai_platform/`.
 - [Infrastructure, Bundles, SQL & Templates](docs/infrastructure_and_bundles.md) — Terraform modules, DAB bundles/jobs/pipelines, AI Gateway config, SQL assets, and Free Edition testing notes.

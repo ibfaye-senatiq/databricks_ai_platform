@@ -34,6 +34,10 @@ This file provides persistent architectural context and engineering rules for AI
    - **FinOps:** Mandatory tags (`cost_center`, `environment`, `workload`, `owner`, `project`) enforced via Terraform Cluster Policies + native SQL queries over `system.billing.usage` and `system.billing.list_prices`.
    - **Developer Experience:** Native DAB templates (`templates/` via `databricks bundle init`). Keep `ai-platform` CLI strictly limited to `validate` and `doctor`.
 
+6. **Trunk-Based Branching (Never Work Directly on `main`)**
+   - Always create a short-lived branch (`feat/*`, `fix/*`, or `docs/*`) off `main` **before** editing files, per `docs/branching_strategy.md`.
+   - Never make edits or commits directly on `main`. Leave `main` clean and merge changes via Pull Request with required CI checks.
+
 ## Local Verification Commands
 
 ```bash

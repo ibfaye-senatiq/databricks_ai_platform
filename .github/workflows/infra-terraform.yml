@@ -32,6 +32,13 @@ jobs:
         run: |
           terraform -chdir=infra/terraform init -backend=false
           terraform -chdir=infra/terraform validate
+      - name: IaC Misconfiguration Scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: CRITICAL,HIGH
+          exit-code: "1"
 
   plan-and-apply:
     needs: validate
@@ -54,6 +61,10 @@ jobs:
         run: |
           terraform -chdir=infra/terraform init \
             -backend-config="environments/backend-${TF_ENV}.hcl"
+      - name: OPA / Conftest Policy-as-Code Check (Terraform tfvars)
+        run: |
+          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.58.0/conftest_0.58.0_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin conftest
+          conftest test --parser hcl2 --policy policies/terraform.rego "infra/terraform/environments/${TF_ENV}.tfvars"
       - name: Terraform Plan
         run: |
           terraform -chdir=infra/terraform plan \
