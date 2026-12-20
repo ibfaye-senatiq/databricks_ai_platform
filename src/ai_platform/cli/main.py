@@ -107,6 +107,65 @@ def run_platform_validation(root: Path) -> list[ValidationFinding]:
         )
     )
 
+    # 5. Validate ODCS v3 data contracts under contracts/
+    contracts_dir = root / "contracts"
+    contract_errors: list[str] = []
+    required_contract_keys = (
+        "apiVersion",
+        "kind",
+        "id",
+        "name",
+        "version",
+        "status",
+        "domain",
+        "dataProduct",
+    )
+    if contracts_dir.exists():
+        contract_files = sorted(
+            list(contracts_dir.glob("*.odcs.yaml")) + list(contracts_dir.glob("*.odcs.yml"))
+        )
+        for cfile in contract_files:
+            rel = cfile.relative_to(root)
+            try:
+                doc = yaml.safe_load(cfile.read_text(encoding="utf-8")) or {}
+            except yaml.YAMLError as exc:
+                contract_errors.append(f"{rel}: invalid YAML ({exc})")
+                continue
+
+            missing = [k for k in required_contract_keys if not doc.get(k)]
+            if missing:
+                contract_errors.append(f"{rel}: missing keys {missing}")
+                continue
+            if not str(doc["apiVersion"]).startswith("v3."):
+                contract_errors.append(f"{rel}: apiVersion must be v3.x (got {doc['apiVersion']})")
+            if doc["kind"] != "DataContract":
+                contract_errors.append(f"{rel}: kind must be DataContract (got {doc['kind']})")
+
+            desc = doc.get("description") or {}
+            if not desc.get("owner") or not desc.get("costCenter"):
+                contract_errors.append(f"{rel}: description requires owner and costCenter")
+
+            for list_key in ("servers", "schema", "slaProperties", "tags"):
+                val = doc.get(list_key)
+                if not isinstance(val, list) or len(val) == 0:
+                    contract_errors.append(f"{rel}: '{list_key}' must be a non-empty list")
+
+            for table in doc.get("schema") or []:
+                if not isinstance(table, dict) or not table.get("name") or not table.get(
+                    "properties"
+                ):
+                    contract_errors.append(
+                        f"{rel}: schema entries must define 'name' and non-empty 'properties'"
+                    )
+
+    findings.append(
+        ValidationFinding(
+            check="odcs_data_contracts",
+            passed=len(contract_errors) == 0,
+            message="OK" if not contract_errors else "; ".join(contract_errors),
+        )
+    )
+
     return findings
 
 

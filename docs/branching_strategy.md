@@ -34,14 +34,16 @@ flowchart LR
 
 ## Target Enterprise Multi-Repository Strategy
 
-| Repository | Owner | Scope | Branching Strategy | Promotion / Release |
-| :--- | :--- | :--- | :--- | :--- |
-| **`data-platform-infra`** | Platform Engineering | Terraform modules, Azure Landing Zone, Databricks workspaces, networking/Private Endpoints, Unity Catalog | Trunk-based (`main` + PR) | `main` → `dev` (auto) → `staging` (approval) → `prod` (approval) via `environments/{env}.tfvars` |
-| **`data-platform-framework`** | Platform Engineering | Shared Python libraries (ingestion, data quality, logging, Service Bus / MDM connectors) | Trunk-based (`main`) + **SemVer tags** (`v1.2.0`) | Release tag builds & publishes versioned wheel; consumers pin `>=X.Y,<X+1` |
-| **`data-platform-ci-templates`** | Platform / DevSecOps | Reusable GitHub Actions workflows, composite actions, security checks, standard DAB templates | Trunk-based (`main`) + **immutable tags** (`v1.2.0`) + floating major (`v1`) | Callers reference `@v1` or pinned SHA / `@v1.2.0` |
-| **`data-core-canonical`** | Platform Eng. + Data Governance | Transverse ingestion (Landing → Bronze) & Canonical enterprise model (`Client`, `Contrat`, `Produit`, `Tiers`) | Trunk-based (`main`) + **SemVer tags** (on-demand `release/vX.Y` for hotfixes) | `main` → `dev` → tag → `staging` (contract tests) → approval → `prod` |
-| **`data-core-mdm`** | MDM Team / Data Stewards | Match & merge reconciliation, Golden Records, reference tables, MDM events to Azure Service Bus | Trunk-based (`main`) + **SemVer tags** (on-demand `release/vX.Y` for hotfixes) | Same as Canonical + Data Steward approval gate on `prod` |
-| **`data-domain-<domain>`** | Domain Data Team | Consumes `silver_<env>` & `mdm_<env>`, Lakeflow SDP/Spark pipelines, star schemas, Data Products, Lakebase, domain `databricks.yml` | Pure trunk-based (`main` + short-lived PRs) | PR checks → `main` → `dev` → `staging` → approval → `prod` (continuous per domain) |
+| Repository (Canonical) | Blueprint §9 Cross-Reference | Owner | Scope | Branching Strategy | Promotion / Release |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`data-platform-infra`** | `dbx-platform-foundation` *(+ FinOps SQL)* | Platform Engineering | Terraform modules, Azure Landing Zone, Databricks workspaces, networking/Private Endpoints, Unity Catalog | Trunk-based (`main` + PR) | `main` → `dev` (auto) → `staging` (approval) → `prod` (approval) via `environments/{env}.tfvars` |
+| **`data-platform-framework`** | `dbx-data-ai-toolkit` | Platform Engineering | Shared Python libraries (ingestion, data quality, logging, Service Bus / MDM connectors) | Trunk-based (`main`) + **SemVer tags** (`v1.2.0`) | Release tag builds & publishes versioned wheel; consumers pin `>=X.Y,<X+1` |
+| **`data-platform-ci-templates`** | `dbx-engineering-standards` + `dbx-devsecops` | Platform / DevSecOps | Reusable GitHub Actions workflows, composite actions, security checks, standard DAB templates | Trunk-based (`main`) + **immutable tags** (`v1.2.0`) + floating major (`v1`) | Callers reference `@v1` or pinned SHA / `@v1.2.0` |
+| **`data-core-canonical`** | Shared core domain repo | Platform Eng. + Data Governance | Transverse ingestion (Landing → Bronze) & Canonical enterprise model (`Client`, `Contrat`, `Produit`, `Tiers`) | Trunk-based (`main`) + **SemVer tags** (on-demand `release/vX.Y` for hotfixes) | `main` → `dev` → tag → `staging` (contract tests) → approval → `prod` |
+| **`data-core-mdm`** | Shared core domain repo | MDM Team / Data Stewards | Match & merge reconciliation, Golden Records, reference tables, MDM events to Azure Service Bus | Trunk-based (`main`) + **SemVer tags** (on-demand `release/vX.Y` for hotfixes) | Same as Canonical + Data Steward approval gate on `prod` |
+| **`data-domain-<domain>`** | Domain-owned workload repos | Domain Data Team | Consumes `silver_<env>` & `mdm_<env>`, Lakeflow SDP/Spark pipelines, star schemas, Data Products, Lakebase, domain `databricks.yml` | Pure trunk-based (`main` + short-lived PRs) | PR checks → `main` → `dev` → `staging` → approval → `prod` (continuous per domain) |
+
+> **Blueprint alignment note:** The `dbx-aiops` and `dbx-finops` repos mentioned in [Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx](Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx) (§9) are **deferred P2/P3 split candidates**. Until then, keep FinOps SQL in `data-platform-infra` (`sql/finops/`) and treat `data-platform-*` / `data-core-*` / `data-domain-<domain>` as the single canonical repository taxonomy.
 
 ---
 

@@ -91,14 +91,16 @@ flowchart TB
 
 ## 3. MVP Repo → Target 6-Repository Mapping
 
-| Target Enterprise Repository | Current Location in This MVP | Split Trigger |
-| :--- | :--- | :--- |
-| **`data-platform-infra`** | `infra/terraform/`, `sql/governance/`, `sql/finops/` | First permanent Azure environment |
-| **`data-platform-framework`** | `src/ai_platform/` (published as SemVer wheel) | When 2+ workload repos consume it |
-| **`data-platform-ci-templates`** | `.github/workflows/`, `policies/`, `templates/` | When 2+ repos share CI/OPA templates |
-| **`data-core-canonical`** | Reference ETL in `bundles/ml_reference/` | First shared enterprise entity (`Client`, `Contrat`) |
-| **`data-core-mdm`** | *New repo* (match & merge + Service Bus events) | MDM team onboarding |
-| **`data-domain-<domain>`** | `bundles/ml_reference/`, `bundles/genai_rag_reference/`, `contracts/` | Per domain team onboarding |
+| Target Enterprise Repository (Canonical) | Blueprint §9 Cross-Reference | Current Location in This MVP | Split Trigger |
+| :--- | :--- | :--- | :--- |
+| **`data-platform-infra`** | `dbx-platform-foundation` *(+ FinOps SQL until P2 split)* | `infra/terraform/`, `sql/governance/`, `sql/finops/` | First permanent Azure environment |
+| **`data-platform-framework`** | `dbx-data-ai-toolkit` | `src/ai_platform/` (published as SemVer wheel) | When 2+ workload repos consume it |
+| **`data-platform-ci-templates`** | `dbx-engineering-standards` + `dbx-devsecops` | `.github/workflows/`, `policies/`, `templates/` | When 2+ repos share CI/OPA templates |
+| **`data-core-canonical`** | Shared core domain repo | Reference ETL in `bundles/ml_reference/` | First shared enterprise entity (`Client`, `Contrat`) |
+| **`data-core-mdm`** | Shared core domain repo | *New repo* (match & merge + Service Bus events) | MDM team onboarding |
+| **`data-domain-<domain>`** | Domain-owned workload repos | `bundles/domains/<domain>/`, `bundles/ml_reference/`, `bundles/genai_rag_reference/`, `contracts/` | Per domain team onboarding |
+
+> **Blueprint alignment note:** [Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx](Databricks_Data_AI_Engineering_Framework_Updated_Blueprint.docx) (§9) also lists `dbx-aiops` and `dbx-finops` as future platform repos. Keep AIOps (WS06) and dedicated FinOps automation inside this canonical topology until P2/P3 maturity warrants splitting them out.
 
 See [branching_strategy.md](branching_strategy.md) for the exact Git branching and SemVer release model per repository.
 

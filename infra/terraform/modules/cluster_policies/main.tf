@@ -17,16 +17,18 @@ locals {
   # Mandatory FinOps cost-attribution tags enforced on every cluster
   finops_policy_base = {
     "custom_tags.cost_center" = {
-      type  = "fixed"
-      value = var.cost_center
+      type         = "regex"
+      pattern      = "^cc-[a-z0-9-]+$"
+      defaultValue = var.cost_center
     }
     "custom_tags.environment" = {
       type  = "fixed"
       value = var.environment
     }
     "custom_tags.owner" = {
-      type  = "fixed"
-      value = var.owner
+      type         = "regex"
+      pattern      = "^[a-z0-9-]+$"
+      defaultValue = var.owner
     }
     "custom_tags.project" = {
       type  = "fixed"
